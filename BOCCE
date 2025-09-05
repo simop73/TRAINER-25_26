@@ -1,0 +1,564 @@
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Dati Tiri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .card {
+            @apply bg-white p-6 rounded-xl shadow-lg border border-gray-200;
+        }
+        .player-card {
+            @apply bg-white p-4 rounded-xl shadow-md border border-gray-200 flex flex-col items-center;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="app" class="w-full max-w-7xl mx-auto space-y-6">
+        <div class="card text-center">
+            <h1 class="text-3xl font-bold text-gray-800">App Tiri Bocce</h1>
+            <p class="mt-2 text-gray-600">Inserisci i tiri dei giocatori in tempo reale.</p>
+            <div id="loading" class="mt-4 hidden">
+                <div class="flex items-center justify-center">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sezione di configurazione iniziale -->
+        <div id="configSection" class="card">
+            <h2 class="text-xl font-semibold text-gray-700">Configurazione Sessione</h2>
+            <form id="configForm" class="mt-4 space-y-4">
+                <div>
+                    <label for="sessionDate" class="block text-sm font-medium text-gray-700">Data Allenamento</label>
+                    <input type="date" id="sessionDate" name="sessionDate" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+                <div c<!DOCTYPE html>
+lass="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Campi per i nomi dei giocatori -->
+                    <div class="col-span-1">
+                        <label for="player1" class="block text-sm font-medium text-gray-700">Nome Giocatore 1</label>
+                        <input type="text" id="player1" name="player1" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border" placeholder="Nome Giocatore 1">
+                    </div>
+                    <div class="col-span-1">
+                        <label for="player2" class="block text-sm font-medium text-gray-700">Nome Giocatore 2</label>
+                        <input type="text" id="player2" name="player2" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border" placeholder="Nome Giocatore 2">
+                    </div>
+                    <div class="col-span-1">
+                        <label for="player3" class="block text-sm font-medium text-gray-700">Nome Giocatore 3</label>
+                        <input type="text" id="player3" name="player3" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border" placeholder="Nome Giocatore 3">
+                    </div>
+                    <div class="col-span-1">
+                        <label for="player4" class="block text-sm font-medium text-gray-700">Nome Giocatore 4</label>
+                        <input type="text" id="player4" name="player4" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border" placeholder="Nome Giocatore 4">
+                    </div>
+                    <div class="col-span-1">
+                        <label for="player5" class="block text-sm font-medium text-gray-700">Nome Giocatore 5</label>
+                        <input type="text" id="player5" name="player5" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border" placeholder="Nome Giocatore 5">
+                    </div>
+                    <div class="col-span-1">
+                        <label for="player6" class="block text-sm font-medium text-gray-700">Nome Giocatore 6</label>
+                        <input type="text" id="player6" name="player6" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border" placeholder="Nome Giocatore 6">
+                    </div>
+                    <div class="col-span-1">
+                        <label for="player7" class="block text-sm font-medium text-gray-700">Nome Giocatore 7</label>
+                        <input type="text" id="player7" name="player7" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border" placeholder="Nome Giocatore 7">
+                    </div>
+                    <div class="col-span-1">
+                        <label for="player8" class="block text-sm font-medium text-gray-700">Nome Giocatore 8</label>
+                        <input type="text" id="player8" name="player8" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border" placeholder="Nome Giocatore 8">
+                    </div>
+                </div>
+                <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Avvia Sessione
+                </button>
+            </form>
+        </div>
+
+        <!-- Sezione di gioco, inizialmente nascosta -->
+        <div id="gameSection" class="hidden">
+            <div class="card text-sm text-gray-700 mb-4">
+                <h2 class="text-xl font-semibold text-gray-700">Il tuo ID sessione</h2>
+                <p class="mt-2 text-gray-500 text-sm">Condividi questo ID con la tua squadra per visualizzare i dati in tempo reale. Questo ID ti identifica come autore dei tuoi inserimenti.</p>
+                <div class="mt-2 p-3 bg-gray-100 rounded-lg text-gray-800 break-all font-mono text-sm">
+                    <span id="userIdDisplay">Caricamento...</span>
+                </div>
+            </div>
+             <!-- Lista dei giocatori -->
+            <div id="playersGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <!-- I dati dei giocatori verranno generati dinamicamente qui -->
+            </div>
+
+            <!-- Sezione Riepilogo Statistiche -->
+            <div class="card mt-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-gray-700">Riepilogo Statistiche</h2>
+                    <button id="exportStatsBtn" class="py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                        Esporta Dati
+                    </button>
+                </div>
+                <div id="statsReport" class="space-y-4">
+                    <p class="text-center text-gray-500">Nessun dato di tiro registrato per questa sessione.</p>
+                </div>
+            </div>
+
+            <!-- Sezione Grafico -->
+            <div class="card mt-6">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">Grafico Andamento Tiri di Precisione</h2>
+                <div class="relative h-96">
+                    <canvas id="accuracyChart"></canvas>
+                </div>
+                <div id="chartNoData" class="hidden text-center text-gray-500 mt-4">
+                    Nessun tiro di precisione registrato per il grafico.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Firestore e Logica dell'app -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Variabili globali fornite dall'ambiente
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db, auth, userId = null;
+        let isAuthReady = false;
+        let dynamicPlayerNames = [];
+        let sessionDate = null;
+        let chartInstance = null;
+        
+        const playersGrid = document.getElementById('playersGrid');
+        const loadingIndicator = document.getElementById('loading');
+        const userIdDisplay = document.getElementById('userIdDisplay');
+        const configSection = document.getElementById('configSection');
+        const gameSection = document.getElementById('gameSection');
+        const configForm = document.getElementById('configForm');
+        const statsReport = document.getElementById('statsReport');
+        const exportStatsBtn = document.getElementById('exportStatsBtn');
+        const chartNoData = document.getElementById('chartNoData');
+        
+        const playerColors = ['#f87171', '#4ade80', '#60a5fa', '#a78bfa', '#facc15', '#f472b6', '#34d399', '#fb923c'];
+
+        function showLoading(show) {
+            loadingIndicator.classList.toggle('hidden', !show);
+        }
+
+        function createPlayerCards() {
+            playersGrid.innerHTML = '';
+            dynamicPlayerNames.forEach((name, index) => {
+                const card = document.createElement('div');
+                card.className = 'player-card text-center space-y-2';
+                card.innerHTML = `
+                    <h3 class="font-bold text-gray-800 text-lg">${name}</h3>
+                    <form id="form-${index}" class="w-full space-y-2">
+                        <input type="hidden" name="playerName" value="${name}">
+                        <div>
+                            <select id="shotType-${index}" name="shotType" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                                <option value="">Tipo di Tiro</option>
+                                <option value="accosto">Accosto</option>
+                                <option value="raffa_boccia">Raffa alla boccia</option>
+                                <option value="raffa_pallino">Raffa al pallino</option>
+                                <option value="tiro_volo">Tiro di volo</option>
+                            </select>
+                        </div>
+                        <div id="raffaOptions-${index}" class="space-y-2 hidden">
+                            <div>
+                                <label class="text-sm font-medium text-gray-700">Esito:</label>
+                                <div class="flex items-center space-x-2 mt-1">
+                                    <label class="flex items-center">
+                                        <input type="radio" name="result-${index}" value="colpita" class="form-radio text-indigo-600">
+                                        <span class="ml-1 text-sm text-gray-700">Colpita</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="result-${index}" value="sbagliata" class="form-radio text-indigo-600">
+                                        <span class="ml-1 text-sm text-gray-700">Sbagliata</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="accostoOptions-${index}" class="space-y-2 hidden">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Distanza dal Pallino (cm):</label>
+                                <select name="distance" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                                    <option value="">Seleziona</option>
+                                    <option value="0">0</option>
+                                    <option value="20">20</option>
+                                    <option value="30">30</option>
+                                    <option value="40">40</option>
+                                    <option value="50">50</option>
+                                    <option value="60">60</option>
+                                    <option value="70">70</option>
+                                    <option value="100">100</option>
+                                    <option value=">100">&gt;100</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-700">Direzione:</label>
+                            <div class="flex items-center space-x-2 mt-1">
+                                <label class="flex items-center">
+                                    <input type="radio" name="direction-${index}" value="diagonale_dx" class="form-radio text-indigo-600" required>
+                                    <span class="ml-1 text-sm text-gray-700">Diagonale DX</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="direction-${index}" value="diagonale_sx" class="form-radio text-indigo-600" required>
+                                    <span class="ml-1 text-sm text-gray-700">Diagonale SX</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="direction-${index}" value="centrale" class="form-radio text-indigo-600" required>
+                                    <span class="ml-1 text-sm text-gray-700">Centrale</span>
+                                </label>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            Registra Tiro
+                        </button>
+                    </form>
+                    <div id="log-${index}" class="w-full mt-4 space-y-1 text-left text-sm text-gray-600">
+                        <h4 class="font-semibold text-gray-700 text-center">Ultimi Tiri</h4>
+                    </div>
+                `;
+                playersGrid.appendChild(card);
+            });
+            dynamicPlayerNames.forEach((_, index) => {
+                document.getElementById(`shotType-${index}`).addEventListener('change', () => toggleOptions(index));
+            });
+        }
+        
+        function toggleOptions(playerIndex) {
+            const shotType = document.getElementById(`shotType-${playerIndex}`).value;
+            const raffaOptions = document.getElementById(`raffaOptions-${playerIndex}`);
+            const accostoOptions = document.getElementById(`accostoOptions-${playerIndex}`);
+            raffaOptions.classList.add('hidden');
+            accostoOptions.classList.add('hidden');
+            if (shotType === 'raffa_boccia' || shotType === 'raffa_pallino' || shotType === 'tiro_volo') {
+                raffaOptions.classList.remove('hidden');
+            } else if (shotType === 'accosto') {
+                accostoOptions.classList.remove('hidden');
+            }
+        }
+        
+        async function initializeAppAndAuth() {
+            showLoading(true);
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        userIdDisplay.textContent = userId;
+                        isAuthReady = true;
+                    } else {
+                        userId = crypto.randomUUID();
+                        userIdDisplay.textContent = userId;
+                        isAuthReady = true;
+                    }
+                    showLoading(false);
+                });
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Errore nell'inizializzazione o nell'autenticazione:", error);
+                userIdDisplay.textContent = "Errore durante l'autenticazione.";
+                showLoading(false);
+            }
+        }
+        
+        function attachFormListeners() {
+            dynamicPlayerNames.forEach((_, index) => {
+                const form = document.getElementById(`form-${index}`);
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    if (!isAuthReady) {
+                        console.error("L'autenticazione non è pronta. Impossibile inviare dati.");
+                        return;
+                    }
+                    const formData = new FormData(form);
+                    const shotData = {};
+                    for (let [key, value] of formData.entries()) {
+                         shotData[key] = value;
+                    }
+                    const shotType = shotData.shotType;
+                    const logData = {
+                        playerName: shotData.playerName,
+                        shotType: shotType,
+                        direction: shotData[`direction-${index}`],
+                        sessionDate: sessionDate,
+                        authorId: userId,
+                        timestamp: serverTimestamp()
+                    };
+                    if (shotType === 'accosto') {
+                        logData.distance = shotData.distance;
+                    } else if (shotType === 'raffa_boccia' || shotType === 'raffa_pallino' || shotType === 'tiro_volo') {
+                        logData.result = shotData[`result-${index}`];
+                    }
+                    try {
+                        await addDoc(collection(db, `artifacts/${appId}/public/data/match_shots`), logData);
+                        form.reset();
+                        toggleOptions(index);
+                    } catch (error) {
+                        console.error("Errore durante l'aggiunta del documento:", error);
+                    }
+                });
+            });
+        }
+
+        function updateStatsReport(shots) {
+            const currentSessionShots = shots.filter(shot => shot.sessionDate === sessionDate);
+            if (currentSessionShots.length === 0) {
+                statsReport.innerHTML = `<p class="text-center text-gray-500">Nessun dato di tiro registrato per questa sessione.</p>`;
+                return;
+            }
+            const stats = {};
+            dynamicPlayerNames.forEach(name => {
+                stats[name] = {
+                    accosto: { totalDistance: 0, count: 0 },
+                    raffa_boccia: { colpita: 0, count: 0 },
+                    raffa_pallino: { colpita: 0, count: 0 },
+                    tiro_volo: { colpita: 0, count: 0 }
+                };
+            });
+            currentSessionShots.forEach(shot => {
+                const player = shot.playerName;
+                const type = shot.shotType;
+                if (!stats[player] || !stats[player][type]) { return; }
+                stats[player][type].count++;
+                if (type === 'accosto') {
+                    const distance = parseInt(shot.distance, 10);
+                    if (!isNaN(distance)) {
+                        stats[player][type].totalDistance += distance;
+                    }
+                } else if (shot.result === 'colpita') {
+                    stats[player][type].colpita++;
+                }
+            });
+            let reportHTML = ``;
+            dynamicPlayerNames.forEach(name => {
+                const playerData = stats[name];
+                reportHTML += `<div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <h3 class="font-bold text-gray-900">${name}</h3>
+                    <ul class="mt-2 space-y-1 text-sm text-gray-700">`;
+                
+                const accostoCount = playerData.accosto.count;
+                const accostoAvg = accostoCount > 0 ? (playerData.accosto.totalDistance / accostoCount).toFixed(1) : 'N/D';
+                reportHTML += `<li>Accosto: ${accostoCount} tiri, Media Distanza: ${accostoAvg} cm</li>`;
+                ['raffa_boccia', 'raffa_pallino', 'tiro_volo'].forEach(type => {
+                    const typeCount = playerData[type].count;
+                    const colpitaCount = playerData[type].colpita;
+                    const percentage = typeCount > 0 ? ((colpitaCount / typeCount) * 100).toFixed(1) : '0';
+                    const typeName = type.replace('_', ' ');
+                    reportHTML += `<li>${typeName.charAt(0).toUpperCase() + typeName.slice(1)}: ${typeCount} tiri, Percentuale: ${percentage}%</li>`;
+                });
+                reportHTML += `</ul></div>`;
+            });
+            statsReport.innerHTML = reportHTML;
+        }
+
+        function updateChart(shots) {
+            const precisionShots = shots.filter(shot => 
+                (shot.shotType === 'raffa_boccia' || shot.shotType === 'raffa_pallino' || shot.shotType === 'tiro_volo') && 
+                shot.sessionDate === sessionDate
+            );
+
+            if (precisionShots.length === 0) {
+                document.getElementById('accuracyChart').classList.add('hidden');
+                chartNoData.classList.remove('hidden');
+                if (chartInstance) {
+                    chartInstance.destroy();
+                    chartInstance = null;
+                }
+                return;
+            }
+
+            document.getElementById('accuracyChart').classList.remove('hidden');
+            chartNoData.classList.add('hidden');
+            
+            const playerStats = {};
+            dynamicPlayerNames.forEach(name => {
+                playerStats[name] = { hits: 0, total: 0, data: [] };
+            });
+
+            precisionShots.sort((a, b) => {
+                const aTimestamp = a.timestamp ? a.timestamp.toDate().getTime() : 0;
+                const bTimestamp = b.timestamp ? b.timestamp.toDate().getTime() : 0;
+                return aTimestamp - bTimestamp;
+            });
+            
+            const labels = [];
+            let shotCount = 0;
+            precisionShots.forEach((shot, index) => {
+                const player = shot.playerName;
+                if (!playerStats[player]) {
+                    playerStats[player] = { hits: 0, total: 0, data: [] };
+                }
+                playerStats[player].total++;
+                if (shot.result === 'colpita') {
+                    playerStats[player].hits++;
+                }
+                shotCount++;
+                labels.push(`Tiro #${shotCount}`);
+                
+                dynamicPlayerNames.forEach(name => {
+                    const hits = playerStats[name] ? playerStats[name].hits : 0;
+                    const total = playerStats[name] ? playerStats[name].total : 0;
+                    const percentage = total > 0 ? (hits / total) * 100 : 0;
+                    playerStats[name].data.push(percentage);
+                });
+            });
+
+            const datasets = dynamicPlayerNames.map((name, index) => ({
+                label: name,
+                data: playerStats[name].data,
+                borderColor: playerColors[index % playerColors.length],
+                fill: false,
+                tension: 0.4
+            }));
+            
+            const ctx = document.getElementById('accuracyChart').getContext('2d');
+            if (chartInstance) {
+                chartInstance.data.labels = labels;
+                chartInstance.data.datasets = datasets;
+                chartInstance.update();
+            } else {
+                chartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: datasets
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            title: {
+                                display: false,
+                            },
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                title: {
+                                    display: true,
+                                    text: 'Percentuale Successo (%)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+        
+        function attachFirestoreListener() {
+            if (!isAuthReady) {
+                console.warn("L'autenticazione non è pronta. In attesa...");
+                return;
+            }
+            const path = `artifacts/${appId}/public/data/match_shots`;
+            const q = query(collection(db, path));
+            onSnapshot(q, (querySnapshot) => {
+                dynamicPlayerNames.forEach((_, index) => {
+                    const logDiv = document.getElementById(`log-${index}`);
+                    logDiv.innerHTML = `<h4 class="font-semibold text-gray-700 text-center">Ultimi Tiri</h4>`;
+                });
+                
+                const shots = [];
+                querySnapshot.forEach((doc) => {
+                    const shotData = doc.data();
+                    shots.push(shotData);
+                });
+                shots.sort((a, b) => b.timestamp - a.timestamp);
+                dynamicPlayerNames.forEach((playerName, index) => {
+                    const playerShots = shots.filter(shot => shot.playerName === playerName && shot.sessionDate === sessionDate).slice(0, 3);
+                    const logDiv = document.getElementById(`log-${index}`);
+                    if (playerShots.length > 0) {
+                        playerShots.forEach(shot => {
+                            const p = document.createElement('p');
+                            p.className = 'text-xs text-gray-600';
+                            let text = `Tiro: ${shot.shotType}`;
+                            if (shot.shotType === 'accosto') {
+                                text += `, Distanza: ${shot.distance} cm`;
+                            } else {
+                                text += `, Esito: ${shot.result}`;
+                            }
+                            text += `, Direzione: ${shot.direction}`;
+                            p.textContent = text;
+                            logDiv.appendChild(p);
+                        });
+                    } else {
+                        const p = document.createElement('p');
+                        p.className = 'text-xs text-gray-400 text-center';
+                        p.textContent = 'Nessun tiro registrato.';
+                        logDiv.appendChild(p);
+                    }
+                });
+                updateStatsReport(shots);
+                updateChart(shots);
+            }, (error) => {
+                console.error("Errore durante la lettura dei dati:", error);
+            });
+        }
+        
+        function exportStats() {
+            const data = statsReport.innerText;
+            if (data.includes("Nessun dato")) {
+                const noDataMessage = document.createElement('p');
+                noDataMessage.className = 'text-center text-red-500 mt-2';
+                noDataMessage.textContent = 'Nessun dato da esportare.';
+                statsReport.appendChild(noDataMessage);
+                return;
+            }
+            const blob = new Blob([data], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `statistiche-tiri-${sessionDate}.txt`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+        
+        configForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData(configForm);
+            dynamicPlayerNames = [];
+            for (let i = 1; i <= 8; i++) {
+                const name = formData.get(`player${i}`);
+                if (name) {
+                    dynamicPlayerNames.push(name);
+                }
+            }
+            sessionDate = formData.get('sessionDate');
+            if (dynamicPlayerNames.length === 8 && sessionDate) {
+                configSection.classList.add('hidden');
+                gameSection.classList.remove('hidden');
+                createPlayerCards();
+                attachFirestoreListener();
+                attachFormListeners();
+                exportStatsBtn.addEventListener('click', exportStats);
+            } else {
+                console.error("Compila tutti i campi prima di avviare la sessione.");
+            }
+        });
+        
+        initializeAppAndAuth();
+    </script>
+</body>
+</html>
